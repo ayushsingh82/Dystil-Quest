@@ -3,13 +3,14 @@ import { useState } from "react";
 import Icon from "./Icon";
 
 export default function LeadBox({ say }) {
-  const [url, setUrl] = useState("");
+  const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const valid = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email.trim());
 
   // Nothing is sent or stored: this only shows the thank-you message.
   const send = (e) => {
     e.preventDefault();
-    if (!url.trim()) return;
+    if (!valid) return;
     setDone(true);
     say("Thank you! We will reach out soon.");
   };
@@ -20,10 +21,10 @@ export default function LeadBox({ say }) {
   return (
     <form className="panel lead-box" onSubmit={send} noValidate>
       <h2><Icon name="building" /> Want this for your team?</h2>
-      <label htmlFor="company">Paste your company website</label>
+      <label htmlFor="company">Your work email</label>
       <div>
-        <input id="company" type="url" inputMode="url" autoComplete="url" maxLength={200} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="yourcompany.com" />
-        <button type="submit" disabled={!url.trim()}>Send <Icon name="right" /></button>
+        <input id="company" type="email" autoComplete="email" maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourcompany.com" />
+        <button type="submit" disabled={!valid}>Contact me <Icon name="right" /></button>
       </div>
     </form>
   );

@@ -63,10 +63,7 @@ const ICON_FOR = { "Read team chat": "chat", "Fix a typo": "pencil", "Join stand
 const MAX = 100;
 const POKES = ["Hey, that tickles!", "I love spotting boring tasks.", "Psst. Tap the big buttons to play.", "Drip, drip. I am made of distilled work."];
 
-const IDEAS = {
-  individual: ["Draft the Monday report before you sit down", "Turn a repeated reply into a reusable prompt", "Keep a checklist for month-end"],
-  company: ["Find where approvals keep stalling", "Spot manual copying between two tools", "Turn one expert's routine into a shared runbook"],
-};
+const IDEAS = ["Draft the Monday report before you sit down", "Turn a repeated reply into a reusable prompt", "Keep a checklist for month-end"];
 
 export default function Game() {
   const [step, setStep] = useState("welcome");
@@ -249,28 +246,18 @@ export default function Game() {
       {step === "done" && (
         <>
           <p className="badge"><Icon name={score >= MAX ? "trophy" : score >= 70 ? "medal" : "sprout"} size={34} /> {score >= MAX ? "Master Distiller" : score >= 70 ? "Task Hunter" : "Curious Starter"} · {score} / {MAX}</p>
-          <section className="panel">
-            {who === "company" ? (
-              <>
-                <h2>Ready to use: {path.noun} {built.toLowerCase()}</h2>
-                <p>Sample result. Nothing was really built or sent.</p>
-                <h3>What a team could look for</h3>
-              </>
-            ) : (
-              <>
-                <h2>Nice work! Your invoice {built.toLowerCase()} is ready.</h2>
-                <p>You spotted the same job four times. Dystil is made to notice that for you, ask one question, and help you stop starting from zero.</p>
-                <p className="small">This is a sample. Nothing was really built or sent.</p>
-                <h3>What would you hand off next?</h3>
-              </>
-            )}
-            <ul>{IDEAS[who].map((x) => <li key={x}>{x}</li>)}</ul>
-            <p className="small">
-              These are examples, not a feature list.
-              {who === "company" && " The Teams edition processes raw capture on Dystil's servers, with an administrator's approval."}
-            </p>
-          </section>
-          {who === "company" && <LeadBox say={voice.say} />}
+          {who === "company" ? (
+            <LeadBox say={voice.say} />
+          ) : (
+            <section className="panel">
+              <h2>Nice work! Your invoice {built.toLowerCase()} is ready.</h2>
+              <p>You spotted the same job four times. Dystil is made to notice that for you, ask one question, and help you stop starting from zero.</p>
+              <p className="small">This is a sample. Nothing was really built or sent.</p>
+              <h3>What would you hand off next?</h3>
+              <ul>{IDEAS.map((x) => <li key={x}>{x}</li>)}</ul>
+              <p className="small">These are examples, not a feature list.</p>
+            </section>
+          )}
           <div className="row">
             <Link className="btn" href={goal === "build" ? "/docs#build" : "/docs"}>{goal === "build" ? "Open the code guide" : "Read the simple guide"}</Link>
             <Link className="btn" href="/demo">Watch the intro</Link>

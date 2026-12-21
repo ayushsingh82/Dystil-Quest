@@ -1,5 +1,6 @@
 // Facts Drip is allowed to use. Keywords pick a built-in answer when no local model is running.
 export const ANSWERS = [
+  [["skill", "redaction rule", "add a redaction"], "There are two skills: skill-creator, which Dystil includes to build skills, and add-redaction-rule from this guide, for developers. Open Docs, then Skills."],
   [["what is", "what does dystil", "who are you"], "Dystil is a desktop app that finds work you repeat and helps you build something to do it."],
   [["how does", "loop", "steps"], "Three steps: Worth fixing shows repeated work, Ask for fix lets you clarify, and Ready to use keeps the result."],
   [["private", "privacy", "data", "leave", "send", "safe"], "In the open source app captured work stays on your computer. Anonymous usage counts are on by default and can be turned off. A cloud model receives your prompt and some context."],
