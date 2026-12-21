@@ -6,6 +6,7 @@ import useVoice from "./useVoice";
 import { play } from "./sound";
 import { Land, Sky } from "./Scenery";
 import Friend from "./Friend";
+import Code from "./Code";
 import IdeaLab from "./IdeaLab";
 import LeadBox from "./LeadBox";
 import Icon from "./Icon";
@@ -256,6 +257,14 @@ export default function Game() {
               <h3>What would you hand off next?</h3>
               <ul>{IDEAS.map((x) => <li key={x}>{x}</li>)}</ul>
               <p className="small">These are examples, not a feature list.</p>
+            </section>
+          )}
+          {who !== "company" && (
+            <section className="panel dev-next">
+              <h2><Icon name="trophy" /> Great job! Are you a developer?</h2>
+              <p>Open the Dystil code with Claude Code and ask it this:</p>
+              <Code text="Follow one captured sentence from my screen to the database. At each step, show the file, and say whether secrets are already hidden. List any path that skips that." />
+              <Link className="btn" href="/docs#skill">Check out the skills in the docs <Icon name="right" /></Link>
             </section>
           )}
           <div className="row">
