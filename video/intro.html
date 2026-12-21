@@ -1,0 +1,177 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:#fff;color:#241c1a;font-family:"Avenir Next",system-ui,sans-serif}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.abs{position:absolute}
+.mid{position:absolute;left:0;width:100%;text-align:center}
+.serif{font-family:Georgia,serif;font-weight:700;letter-spacing:-.035em;line-height:1.08}
+.w{display:inline-block;margin:0 .13em}
+mark{display:inline-block;background:#ffe06a;border-radius:28px;padding:0 26px 14px;color:#241c1a}
+.card{position:absolute;width:430px;padding:26px 32px;background:#fff;border:5px solid #241c1a;border-radius:28px;box-shadow:12px 12px 0 #241c1a;font-size:38px;font-weight:700}
+.card small{display:block;font-size:26px;font-weight:500;color:#7a6d63}
+.pill{position:absolute;padding:18px 40px;border:5px solid #241c1a;border-radius:99px;background:#fff;font-size:40px;font-weight:700;box-shadow:8px 8px 0 #241c1a;white-space:nowrap}
+.task{position:absolute;width:390px;height:190px;display:flex;align-items:center;justify-content:center;text-align:center;border:5px solid #241c1a;border-radius:30px;background:#fff;font-size:36px;font-weight:700}
+.panel{position:absolute;background:#fff;border:5px solid #241c1a;border-radius:40px;box-shadow:18px 18px 0 #241c1a}
+.opt{position:absolute;left:60px;width:1080px;padding:30px 40px;border:4px solid #241c1a;border-radius:26px;font-size:46px;font-weight:600;background:#fff}
+.tok{display:inline-block;position:relative;margin:14px 10px;padding:18px 30px;border:4px solid #241c1a;border-radius:22px;background:#fff;font-size:52px;font-weight:700}
+</style>
+<body></body>
+<script>
+const EASE = "cubic-bezier(.16,1,.3,1)", BACK = "cubic-bezier(.34,1.6,.64,1)";
+const ticks = [], sfx = [];
+window.sfx = sfx;
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const A = (el, kf, at, dur = 0.6, easing = EASE, extra = {}) => el.animate(kf, { delay: at * 1000, duration: dur * 1000, easing, fill: "both", ...extra }).pause();
+const h = (parent, cls, css = "", html = "") => { const e = parent.appendChild(document.createElement("div")); e.className = cls; e.style.cssText = css; e.innerHTML = html; return e; };
+const pop = (el, at, sound = true, dur = 0.55) => { A(el, [{ scale: 0, opacity: 0 }, { scale: 1, opacity: 1 }], at, dur, BACK); if (sound) sfx.push([at, "pop"]); };
+const rise = (el, at, dur = 0.7) => A(el, [{ translate: "0 90px", opacity: 0 }, { translate: "0 0", opacity: 1 }], at, dur);
+const words = (parent, css, text, at, step = 0.11) => {
+  const box = h(parent, "mid serif", css);
+  text.split(" ").forEach((word, i) => {
+    const s = box.appendChild(document.createElement("span"));
+    s.className = "w";
+    s.innerHTML = word.startsWith("*") ? `<mark>${word.slice(1).replaceAll("_", " ")}</mark>` : word;
+    rise(s, at + i * step);
+  });
+  return box;
+};
+const DRIP = '<svg viewBox="0 0 120 140" width="100%"><path d="M60 6C60 6 14 62 14 92a46 42 0 0 0 92 0C106 62 60 6 60 6Z" fill="#56D59D" stroke="#241c1a" stroke-width="4"/><path d="M32 84q2-16 14-30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g class="eyes"><ellipse cx="46" cy="88" rx="5" ry="9"/><ellipse cx="74" cy="88" rx="5" ry="9"/></g><path d="M46 106q14 18 28 0" fill="none" stroke="#241c1a" stroke-width="4" stroke-linecap="round"/></svg>';
+const critter = (parent, name, color, x, y, size) => {
+  const c = window.CHARS[name], e = c.eyes, dx = e.spacing / 2, rx = 2 * e.scale, ry = 5.5 * e.scale;
+  return h(parent, "abs", `left:${x}px;top:${y}px;width:${size}px;height:${size}px`, `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="${c.body.path}" fill="${color}" stroke="#241c1a" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="${e.x - dx}" cy="${e.y}" rx="${rx}" ry="${ry}"/><ellipse cx="${e.x + dx}" cy="${e.y}" rx="${rx}" ry="${ry}"/></svg>`);
+};
+const bob = (el, at, dur) => A(el, [{ transform: "translateY(0) rotate(-3deg)" }, { transform: "translateY(-26px) rotate(3deg)" }], at, 0.45, "ease-in-out", { iterations: Math.ceil(dur / 0.45), direction: "alternate" });
+const confetti = (parent, at) => {
+  for (let i = 0; i < 90; i++) {
+    const d = h(parent, "abs", `left:${(i * 211) % 1920}px;top:-40px;width:18px;height:30px;border-radius:4px;background:${["#fff", "#ffc93c", "#f07656", "#2f7cf6", "#8b5cf6"][i % 5]}`);
+    A(d, [{ translate: "0 0", rotate: "0deg" }, { translate: `${((i % 9) - 4) * 40}px 1180px`, rotate: `${360 + i * 31}deg` }], at + (i % 15) * 0.07, 2 + (i % 5) * 0.2, "ease-in");
+  }
+};
+
+// Background colour and content of each scene. Order matches the spoken lines in render.mjs.
+const SCENES = [
+  ["#fff", (s, t, len) => {
+    const names = ["Acme", "Bolt", "Cubit", "Delta", "Echo", "Fable", "Gamma", "Halo", "Iris", "Juno", "Kilo", "Lumen"];
+    const spots = [[90, 80, -7], [1380, 120, 6], [150, 800, 5], [1340, 780, -6], [740, 40, 3], [60, 430, 8], [1430, 450, -5], [760, 860, -3], [430, 180, -10], [1090, 250, 9], [440, 700, 7], [1080, 660, -8]];
+    spots.forEach(([x, y, r], i) => pop(h(s, "card", `left:${x}px;top:${y}px;rotate:${r}deg`, `Invoice to ${names[i]}<small>Same email. Again.</small>`), t + (i < 4 ? i * 0.45 : 1.8 + (i - 4) * 0.13)));
+    const big = h(s, "mid serif", "top:390px;font-size:250px", "<mark>Again?</mark>");
+    pop(big, t + 2.9, true, 0.5);
+  }],
+  ["#1b2150", (s, t) => {
+    words(s, "top:250px;font-size:150px;color:#fff", "What if your computer *noticed?", t + 0.25);
+    const d = h(s, "abs", "left:830px;top:680px;width:260px", DRIP);
+    A(d, [{ translate: "0 500px" }, { translate: "0 0" }], t + 0.9, 0.9, BACK);
+    A(d.querySelector(".eyes"), [{ transform: "translateX(-9px)" }, { transform: "translateX(9px)" }], t + 1.6, 0.35, EASE, { iterations: 4, direction: "alternate" });
+  }],
+  ["#ffe98f", (s, t, len) => {
+    words(s, "top:120px;font-size:330px", "Dystil", t + 0.2);
+    const cast = [["owl", "#f07656", 130], ["ghost", "#2f7cf6", 430], ["fox", "#8b5cf6", 1220], ["star", "#157252", 1520]];
+    cast.forEach(([n, c, x], i) => { const e = critter(s, n, c, x, 590, 270); pop(e, t + 0.5 + i * 0.16); bob(e, t + 1.2 + i * 0.1, len); });
+    const d = h(s, "abs", "left:815px;top:540px;width:290px", DRIP);
+    pop(d, t + 0.4);
+    rise(h(s, "mid", "top:930px;font-size:52px;font-weight:700", "Find the work you repeat. Build the fix."), t + 1.2);
+  }],
+  ["#c6ecd2", (s, t) => {
+    words(s, "top:70px;font-size:110px", "It *spots the repeats", t + 0.1);
+    ["Read team chat", "Send invoice", "Fix a typo", "Send invoice", "Join standup", "Send invoice", "Book a flight", "Send invoice"].forEach((label, i) => {
+      const card = h(s, "task", `left:${135 + (i % 4) * 420}px;top:${330 + Math.floor(i / 4) * 230}px`, label);
+      pop(card, t + 0.35 + i * 0.07, false);
+      const order = [1, 3, 5, 7].indexOf(i);
+      if (order < 0) A(card, [{ opacity: 1 }, { opacity: 0.25 }], t + 2, 0.5, EASE, { fill: "forwards" });
+      else { const at = t + 1.2 + order * 0.3; A(card, [{ background: "#fff", transform: "none" }, { background: "#56D59D", transform: "scale(1.08)" }], at, 0.35, BACK, { fill: "forwards" }); sfx.push([at, "pop"]); }
+    });
+    const count = h(s, "pill", "left:770px;top:850px;font-size:64px", "");
+    ticks.push((now) => { const n = [0, 0.3, 0.6, 0.9].filter((d) => now >= t + 1.2 + d).length; count.textContent = `Seen ${n} times`; });
+    pop(count, t + 1.2, false);
+  }],
+  ["#ffd3d3", (s, t) => {
+    words(s, "top:70px;font-size:110px", "It asks *one_question", t + 0.1);
+    const p = h(s, "panel", "left:360px;top:290px;width:1200px;height:600px");
+    rise(p, t + 0.2);
+    h(p, "abs", "left:60px;top:55px;font-size:56px;font-weight:700", "What is the slow part?");
+    h(p, "opt", "top:190px", "Writing the email");
+    const pick = h(p, "opt", "top:360px", "Collecting the amounts");
+    const cur = h(s, "abs", "left:1650px;top:980px;width:110px;z-index:5", '<svg viewBox="0 0 32 32" width="100%"><path d="m7 3 19 14-9 1 6 9-5 3-5-10-6 6Z" fill="#fff" stroke="#241c1a" stroke-width="2.4" stroke-linejoin="round"/></svg>');
+    A(cur, [{ translate: "0 0" }, { translate: "-600px -240px" }], t + 0.8, 1.1, "cubic-bezier(.6,0,.2,1)");
+    A(cur, [{ scale: 1 }, { scale: 0.72 }, { scale: 1 }], t + 2, 0.3, "linear");
+    A(pick, [{ background: "#fff", transform: "none" }, { background: "#ffc93c", transform: "scale(1.04)" }], t + 2.1, 0.35, BACK);
+    sfx.push([t + 2.1, "click"]);
+  }],
+  ["#e4d6ff", (s, t) => {
+    words(s, "top:70px;font-size:110px", "You *keep the fix", t + 0.1);
+    const p = h(s, "panel", "left:300px;top:300px;width:1320px;height:560px");
+    rise(p, t + 0.2);
+    h(p, "abs", "left:70px;top:60px;font-size:40px;font-weight:700;color:#7a6d63", "PROMPT");
+    const out = h(p, "abs", "left:70px;top:140px;width:1180px;font-size:62px;font-weight:600;line-height:1.45");
+    const text = "Write a short invoice email for {client}. Add the amount and due date. Show me the draft first.";
+    ticks.push((now) => { out.textContent = text.slice(0, Math.round(text.length * clamp((now - t - 0.5) / 2))) + (now < t + 2.5 ? "|" : ""); });
+    const stamp = h(s, "pill", "left:1150px;top:790px;background:#56D59D;font-size:58px;rotate:-7deg", "Ready to use");
+    A(stamp, [{ scale: 3, opacity: 0 }, { scale: 1, opacity: 1 }], t + 2.6, 0.35, "cubic-bezier(.5,0,1,.5)");
+    sfx.push([t + 2.9, "thud"]);
+  }],
+  ["#cfe6ff", (s, t) => {
+    words(s, "top:80px;font-size:110px", "Secrets get *hidden", t + 0.1);
+    const row = h(s, "mid", "top:390px;padding:0 150px");
+    [["Email"], ["priya@acme.com", "[EMAIL]"], ["password: mango42", "password: [PASSWORD]"], ["about the"], ["invoice"]].forEach(([before, after], i) => {
+      const tok = row.appendChild(document.createElement("span"));
+      tok.className = "tok";
+      tok.textContent = before;
+      pop(tok, t + 0.3 + i * 0.08, false);
+      if (after) {
+        const at = t + 1.6 + i * 0.45;
+        A(tok, [{ transform: "rotateX(0)" }, { transform: "rotateX(90deg)" }, { transform: "rotateX(0)" }], at, 0.45, "linear");
+        A(tok, [{ background: "#fff" }, { background: "#56D59D" }], at + 0.2, 0.05);
+        ticks.push((now) => { tok.textContent = now >= at + 0.22 ? after : before; });
+        sfx.push([at, "click"]);
+      }
+    });
+    rise(h(s, "mid", "top:830px;font-size:52px;font-weight:700", "Rules first, then a local model. Neither is perfect."), t + 1);
+  }],
+  ["#ffd9bd", (s, t) => {
+    words(s, "top:60px;font-size:116px", "Private *by_architecture", t + 0.1);
+    rise(h(s, "mid", "top:225px;font-size:40px;font-weight:700", "The open source app"), t + 0.4);
+    const home = h(s, "panel", "left:110px;top:330px;width:1150px;height:640px;background:#dcf5e8");
+    rise(home, t + 0.3);
+    h(home, "abs", "left:60px;top:44px;font-size:52px;font-weight:700", "Your computer");
+    ["Read the text", "Hide secrets", "Save it here"].forEach((label, i) => {
+      pop(h(home, "pill", `left:${250 + i * 55}px;top:${160 + i * 145}px;width:560px;text-align:center`, `${i + 1}. ${label}`), t + 0.8 + i * 0.4);
+    });
+    rise(h(s, "abs", "left:1340px;top:360px;font-size:52px;font-weight:700", "What can leave"), t + 2);
+    [["Usage counts", "On by default. You can switch them off."], ["Your prompt", "Only if you choose a cloud model."]].forEach(([title, text], i) => {
+      pop(h(s, "card", `left:1340px;top:${470 + i * 230}px;width:470px`, `${title}<small>${text}</small>`), t + 2.3 + i * 0.6);
+    });
+  }],
+  ["#fff", (s, t, len) => {
+    words(s, "top:110px;font-size:120px", "Seven parts. *One_job each.", t + 0.1);
+    [["owl", "#f07656", "Capture"], ["fox", "#8b5cf6", "Redact"], ["jelly", "#2f7cf6", "Storage"], ["leaf", "#157252", "Index"], ["cloud", "#e8a317", "Insights"], ["ghost", "#d9548b", "AI"], ["star", "#3a9b52", "Automate"]].forEach(([n, c], i) => {
+      const e = critter(s, n, c, 70 + i * 260, 500, 220);
+      pop(e, t + 0.4 + i * 0.17);
+      bob(e, t + 1.1 + i * 0.08, len);
+    });
+  }],
+  ["#56D59D", (s, t, len) => {
+    words(s, "top:110px;font-size:170px", "Stop repeating.", t + 0.2, 0.18);
+    words(s, "top:320px;font-size:170px", "Start *distilling.", t + 0.9, 0.18);
+    const d = h(s, "abs", "left:850px;top:590px;width:220px", DRIP.replace("#56D59D", "#ffc93c"));
+    pop(d, t + 1.4);
+    bob(d, t + 2, len);
+    const cta = h(s, "pill", "left:735px;top:910px;width:450px;text-align:center;background:#fff", "Play the quest");
+    pop(cta, t + 2);
+    confetti(s, t + 1.5);
+  }],
+];
+
+window.build = (times) => {
+  SCENES.forEach(([bg, make], n) => {
+    const s = h(document.body, "scene", `background:${bg}`);
+    const [start, length] = times[n];
+    // A circle wipe opens each new scene over the one before it.
+    if (n > 0) { A(s, [{ clipPath: "circle(0% at 50% 100%)" }, { clipPath: "circle(125% at 50% 100%)" }], start, 0.55, "cubic-bezier(.6,0,.3,1)"); sfx.push([start, "whoosh"]); }
+    ticks.push((now) => { s.style.visibility = now >= start && now < start + length + 0.6 ? "visible" : "hidden"; });
+    make(s, start, length);
+  });
+};
+window.seek = (t) => { document.getAnimations().forEach((a) => { a.currentTime = t * 1000; }); ticks.forEach((f) => f(t)); };
+</script>
