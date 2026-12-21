@@ -157,16 +157,22 @@ export const GROUPS = [
         <h2>Watch out for</h2>
         <ul><li>Changed a command the screen calls? Run <code>bun run bindings:generate</code>.</li><li>Sending more data off the device needs an explicit opt-in and a note in the privacy document.</li><li>Read <code>CONTRIBUTING.md</code> before you open a pull request.</li></ul>
       </> },
-    { id: "skill", icon: "bulb", title: "Claude Code skill", lead: "Ask Claude to hide a new kind of secret, with tests.",
-      tip: "Use made-up keys only. Never paste a real secret.",
+    { id: "skill", icon: "bulb", title: "Skills", lead: "Two skills: one that comes with Dystil, and one we wrote for developers.",
+      tip: "A skill is a set of saved instructions that Claude can follow again.",
       body: <>
-        <p><code>add-redaction-rule</code> is a set of instructions for Claude Code. It comes with this site&apos;s starter kit, not with Dystil itself.</p>
-        <h2>What it does</h2>
+        <Table head={["Skill", "Who made it", "Who uses it"]} rows={[["skill-creator", "Anthropic. Dystil includes it unchanged.", "The Dystil app, to build skills"], ["add-redaction-rule", "This site's starter kit", "Developers working on Dystil"]]} />
+
+        <h2>skill-creator (inside Dystil)</h2>
+        <p>Instructions for writing, testing and improving a skill. Dystil uses it when the app builds a skill from work you repeat.</p>
+        <ul><li>It is in <code>crates/dystil-insights/resources/skill-creator</code>.</li><li>It comes from Anthropic&apos;s public skills repository, under the Apache 2.0 licence.</li><li>Dystil uses it while building. It is not installed as a skill in your Claude Code.</li><li>We did not write it or copy it into our repository. You get it when you download Dystil.</li></ul>
+
+        <h2>add-redaction-rule (ours)</h2>
+        <p>Hides a new kind of secret, such as an API key format. It is not part of Dystil itself.</p>
         <ul><li>Asks for the format of the secret.</li><li>Adds tests and sees the new one fail.</li><li>Adds the rule to both rule lists: <code>dystil-redact</code> and <code>dystil-capture</code>.</li><li>Reports what passed and what was not checked.</li></ul>
-        <h2>Install it</h2>
+        <h3>Install it</h3>
         <p>One command downloads Dystil, adds the skill and checks your tools.</p>
         <Code text="git clone https://github.com/ayushsingh82/Dystil-Quest.git && sh Dystil-Quest/starter-kit/setup.sh" />
-        <h2>Use it</h2>
+        <h3>Use it</h3>
         <p>Open Claude Code inside the <code>Dystil</code> folder and type:</p>
         <Code text="/add-redaction-rule hide keys starting with dyst_demo_ followed by 32 letters or numbers" />
         <Note>The steps were tested on copies of the two rule files with a made-up key. They have not been tested on the full app. Rules only catch formats they know.</Note>
