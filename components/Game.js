@@ -17,9 +17,6 @@ const LINES = {
   goal: "Great. Are you here to understand Dystil, or to build an idea?",
   idea: "Tell me one task you repeat, and I will suggest what to build.",
   spot: "Level one. This is your Monday. Tap the task you keep repeating.",
-  hide: "Level two. Tap everything you think is private.",
-  ask: "Level three. Dystil found the work, but it needs your judgement. Which is closer?",
-  fix: "Level four. What should we build?",
   done: "You did it! That is the whole Dystil loop.",
 };
 
@@ -32,6 +29,15 @@ const PATHS = {
     icon: "invoice",
     noun: "invoice",
     readings: ["Sending the invoice takes too long.", "Collecting the numbers takes too long."],
+    hide: "Level two. This is a note you wrote for yourself. Tap everything private.",
+    ask: "Level three. What annoys you most about your invoices?",
+    fix: "Level four. What would help you most?",
+    secrets: "Simple rules hide the email, phone and password before saving. A local model looks for names afterwards. The amount is not caught by the rules.",
+    words: [
+      { t: "Email" }, { t: "Priya", by: "model" }, { t: "at" }, { t: "priya@acme.com", by: "rule", as: "[EMAIL]" },
+      { t: "or call" }, { t: "(415) 555-0132", by: "rule", as: "[PHONE]" }, { t: "about the" },
+      { t: "₹48,000", by: "none" }, { t: "invoice," }, { t: "password: mango42", by: "rule", as: "password: [PASSWORD]" },
+    ],
   },
   company: {
     day: "Level one. This is your team's Monday. Tap the work that keeps repeating.",
@@ -40,14 +46,17 @@ const PATHS = {
     icon: "save",
     noun: "order",
     readings: ["Typing each order twice is the problem.", "Waiting for approval is the problem."],
+    hide: "Level two. This message goes around your team. Tap everything private.",
+    ask: "Level three. Where does your team lose the most time on orders?",
+    fix: "Level four. What should your team share?",
+    secrets: "Simple rules hide the email, card number and password before saving. A local model looks for names afterwards. The order value is not caught by the rules.",
+    words: [
+      { t: "Ask" }, { t: "Rahul", by: "model" }, { t: "to bill" }, { t: "accounts@northwind.com", by: "rule", as: "[EMAIL]" },
+      { t: "on card" }, { t: "4111 1111 1111 1111", by: "rule", as: "[CREDIT_CARD]" }, { t: "for the" },
+      { t: "₹2,10,000", by: "none" }, { t: "order," }, { t: "password: river88", by: "rule", as: "password: [PASSWORD]" },
+    ],
   },
 };
-
-const WORDS = [
-  { t: "Email" }, { t: "Priya", by: "model" }, { t: "at" }, { t: "priya@acme.com", by: "rule", as: "[EMAIL]" },
-  { t: "or call" }, { t: "(415) 555-0132", by: "rule", as: "[PHONE]" }, { t: "about the" },
-  { t: "₹48,000", by: "none" }, { t: "invoice," }, { t: "password: mango42", by: "rule", as: "password: [PASSWORD]" },
-];
 
 const MAP = [["search", "Spot"], ["hide", "Hide"], ["chat", "Clarify"], ["tools", "Build"]];
 const ICON_FOR = { "Read team chat": "chat", "Fix a typo": "pencil", "Join standup": "people", "Book a flight": "plane" };
@@ -72,7 +81,7 @@ export default function Game() {
   const [pokes, setPokes] = useState(0);
   const voice = useVoice();
   const path = PATHS[who];
-  const lineFor = (key) => (key === "spot" ? path.day : LINES[key]);
+  const lineFor = (key) => (key === "spot" ? path.day : path[key] || LINES[key]);
   const react = (name) => setMood((m) => ({ name, n: m.n + 1 }));
 
   const sfx = (notes) => !voice.muted && play(notes);
@@ -114,9 +123,9 @@ export default function Game() {
 
   const reveal = () => {
     setRevealed(true);
-    const points = picked.reduce((n, i) => n + (WORDS[i].by ? 10 : -5), 0);
+    const points = picked.reduce((n, i) => n + (path.words[i].by ? 10 : -5), 0);
     win(Math.max(0, Math.min(40, points)));
-    tell("Simple rules hide the email, phone and password before saving. A local model looks for names afterwards. The amount is not caught by the rules.");
+    tell(path.secrets);
   };
 
   const levels = ["spot", "hide", "ask", "fix"];
@@ -202,7 +211,7 @@ export default function Game() {
       {step === "hide" && (
         <>
           <div className="sentence">
-            {WORDS.map((word) => (word.t === "invoice," ? { t: `${path.noun},` } : word)).map((w, i) =>
+            {path.words.map((w, i) =>
               revealed ? (
                 <span key={i} className={`word ${w.by || ""}`}>{w.by === "model" ? "[PERSON]" : w.as || w.t}</span>
               ) : (
@@ -241,13 +250,24 @@ export default function Game() {
         <>
           <p className="badge"><Icon name={score >= MAX ? "trophy" : score >= 70 ? "medal" : "sprout"} size={34} /> {score >= MAX ? "Master Distiller" : score >= 70 ? "Task Hunter" : "Curious Starter"} · {score} / {MAX}</p>
           <section className="panel">
-            <h2>Ready to use: {path.noun} {built.toLowerCase()}</h2>
-            <p>Sample result. Nothing was really built or sent.</p>
-            <h3>{who === "company" ? "What a team could look for" : "What else you could fix"}</h3>
+            {who === "company" ? (
+              <>
+                <h2>Ready to use: {path.noun} {built.toLowerCase()}</h2>
+                <p>Sample result. Nothing was really built or sent.</p>
+                <h3>What a team could look for</h3>
+              </>
+            ) : (
+              <>
+                <h2>Nice work! Your invoice {built.toLowerCase()} is ready.</h2>
+                <p>You spotted the same job four times. Dystil is made to notice that for you, ask one question, and help you stop starting from zero.</p>
+                <p className="small">This is a sample. Nothing was really built or sent.</p>
+                <h3>What would you hand off next?</h3>
+              </>
+            )}
             <ul>{IDEAS[who].map((x) => <li key={x}>{x}</li>)}</ul>
             <p className="small">
               These are examples, not a feature list.
-              {who === "company" && " According to the README, the Teams edition sends raw capture to Dystil's servers."}
+              {who === "company" && " The Teams edition processes raw capture on Dystil's servers, with an administrator's approval."}
             </p>
           </section>
           {who === "company" && <LeadBox say={voice.say} />}

@@ -45,7 +45,7 @@ const FAQ = [
   ["What is Dystil?", "A desktop app that finds work you repeat and helps you build something to do it."],
   ["Is it recording my screen?", "The open source app reads text, not pictures. Screenshots happen only if you turn them on."],
   ["Does anything leave my computer?", "Anonymous usage counts are on by default and can be turned off. A cloud model, if you choose one, receives your prompt and some context."],
-  ["What about teams?", "According to the README, the Teams edition sends raw captured activity to Dystil's servers. Ask what leaves each computer first."],
+  ["What about teams?", "The Teams edition finds work that repeats across people. To do that it processes raw captured activity on Dystil's servers, with an administrator's approval."],
   ["Is it open source?", "The desktop app and crates are under Apache 2.0."],
 ];
 

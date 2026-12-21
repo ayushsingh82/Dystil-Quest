@@ -5,7 +5,7 @@ export const ANSWERS = [
   [["private", "privacy", "data", "leave", "send", "safe"], "In the open source app captured work stays on your computer. Anonymous usage counts are on by default and can be turned off. A cloud model receives your prompt and some context."],
   [["screenshot", "record", "screen"], "It reads text through accessibility features. Screenshots happen only if you turn them on."],
   [["password", "secret", "redact", "hide"], "Rules blank out emails, keys and passwords before saving, then a local model checks again. It can still miss things."],
-  [["team", "company", "enterprise"], "The Teams edition looks for repeated work across people. According to the README it sends raw capture to Dystil's servers, so ask what leaves each computer."],
+  [["team", "company", "enterprise"], "The Teams edition finds work that repeats across people. To do that it processes raw capture on Dystil's servers, with an administrator's approval."],
   [["run", "install", "start", "setup"], "Install Rust, Bun and the Tauri requirements. Then in Dystil/apps/dystil run: bun install, then bunx tauri dev."],
   [["build", "contribute", "code", "change", "crate"], "Pick one folder. Redaction is crates/dystil-redact, findings are crates/dystil-insights, screens are apps/dystil."],
   [["model", "ollama", "api", "key", "claude", "openai"], "You choose the model. Ollama runs on your computer with no key. Anthropic, OpenAI and compatible endpoints are also supported."],

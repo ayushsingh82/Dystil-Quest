@@ -8,7 +8,7 @@ const ITEMS = [
   ["Screenshots", false, "Not taken at all unless you turn them on."],
   ["Anonymous usage counts", true, "Sent by default: numbers and timings, not your content. You can switch this off."],
   ["A question to Claude or GPT", true, "If you choose a cloud model, your prompt and some context go to that provider."],
-  ["Captured activity in the Teams edition", true, "According to the README, raw capture goes to Dystil's servers. Ask about this before using it."],
+  ["Captured activity in the Teams edition", true, "Yes. Teams processes raw capture on Dystil's servers to find work that repeats across people."],
 ];
 
 export default function PrivacyCheck() {

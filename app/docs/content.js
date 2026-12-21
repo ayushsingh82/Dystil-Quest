@@ -132,7 +132,7 @@ export const GROUPS = [
     { id: "teams", icon: "building", title: "For teams", lead: "Teams works differently. Check this before using it at work.",
       tip: "Tell your colleagues what will be collected. It is their work too.",
       body: <>
-        <Table head={["", "Open source", "Teams"]} rows={[["For", "One person", "A company"], ["Work is processed", "On your machine", "On Dystil's servers, per the README"], ["Usage counts", "You can turn them off", "Managed by the organisation"], ["Server code", "Not needed", "Not public"]]} />
+        <Table head={["", "Open source", "Teams"]} rows={[["For", "One person", "A company"], ["Work is processed", "On your machine", "On Dystil's servers"], ["Usage counts", "You can turn them off", "Managed by the organisation"], ["Server code", "Not needed", "Not public"]]} />
         <h2>Questions to ask first</h2>
         <ul><li>Exactly what leaves each computer?</li><li>Is it cleaned before it leaves?</li><li>Who can see it, and for how long?</li><li>Can a person delete their own data?</li></ul>
         <Note>This guide cannot answer these, because the server side is not public.</Note>
