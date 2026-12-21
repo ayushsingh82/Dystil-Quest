@@ -434,3 +434,18 @@ img, video, svg { max-width: 100%; }
 .panel.dev-next { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 28px; flex-shrink: 0; }
 .dev-next h2, .dev-next p { margin: 0; }
 .dev-next .code { align-self: stretch; margin: 0; }
+
+/* Phone menu: name on the left, three lines on the right */
+.nav .burger { display: none; }
+@media (max-width: 700px) {
+  header.nav { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .nav .burger { display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; padding: 0; background: #fff; color: #241c1a; }
+  .burger span, .burger span::before, .burger span::after { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: #241c1a; }
+  .burger span { position: relative; }
+  .burger span::before, .burger span::after { content: ""; position: absolute; }
+  .burger span::before { top: -7px; }
+  .burger span::after { top: 7px; }
+  .nav nav { display: none; }
+  .nav nav.open { display: flex; flex-direction: column; align-items: stretch; width: 100%; text-align: center; gap: 4px !important; padding-top: 8px; }
+  .nav nav.open a, .nav nav.open button { padding: 10px; font-size: 17px; }
+}
